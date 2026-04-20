@@ -1,0 +1,70 @@
+const mongoose = require('mongoose');
+
+const coordenadaSchema = new mongoose.Schema({
+  lat: { type: Number, required: true },
+  lng: { type: Number, required: true },
+});
+
+const trailSchema = new mongoose.Schema(
+  {
+    nombre: {
+      type: String,
+      required: [true, 'El nombre de la ruta es obligatorio'],
+      trim: true,
+    },
+    descripcion: {
+      type: String,
+      required: [true, 'La descripción es obligatoria'],
+    },
+    coordenadas: {
+      type: [coordenadaSchema],
+      default: [],
+    },
+    distancia: {
+      type: Number,
+      required: [true, 'La distancia es obligatoria'],
+      min: [0, 'La distancia no puede ser negativa'],
+    },
+    dificultad: {
+      type: String,
+      enum: ['facil', 'moderada', 'dificil', 'experto'],
+      required: [true, 'La dificultad es obligatoria'],
+    },
+    tipoTerreno: {
+      type: String,
+      enum: ['asfalto', 'tierra', 'montaña', 'mixto'],
+      default: 'mixto',
+    },
+    elevacion: {
+      type: Number,
+      default: 0,
+    },
+    tiempoEstimado: {
+      type: Number, // en minutos
+      default: 0,
+    },
+    imagen: {
+      type: String,
+      default: 'default-trail.png',
+    },
+    creadoPor: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+    },
+  },
+  {
+    timestamps: true,
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true },
+  }
+);
+
+// Virtual para obtener promedio de calificaciones
+trailSchema.virtual('promedioCalificacion', {
+  ref: 'Rating',
+  localField: '_id',
+  foreignField: 'rutaId',
+});
+
+module.exports = mongoose.model('Trail', trailSchema);
